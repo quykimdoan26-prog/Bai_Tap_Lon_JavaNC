@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kho hàng - UCOP</title>
+    <link rel="stylesheet" th:href="@{/css/ucop.css}">
+</head>
+<body>
+<div class="shell">
+    <aside class="side">
+        <div class="brand"><span>◇</span> UCOP Admin</div>
+        <nav>
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/accounts">Tài khoản</a>
+            <a href="/admin/items">Sản phẩm</a>
+            <a href="/admin/categories">Danh mục</a>
+            <a href="/admin/promotions">Mã khuyến mãi</a>
+            <a href="/admin/orders">Đơn hàng</a>
+            <a class="active" href="/admin/inventory">Kho hàng</a>
+        </nav>
+        <a class="logout" href="/logout">Đăng xuất</a>
+    </aside>
+
+    <main class="main">
+        <div th:if="${notice}" class="notice"
+             th:classappend="${notice.type == 'error' ? ' notice-error' : ' notice-success'}"
+             th:text="${notice.message}"></div>
+        <div class="top">
+            <div>
+                <p class="eyebrow">INVENTORY</p>
+                <h1>Kho &amp; tồn</h1>
+                <p style="color:#6d7280">Quản lý kho hàng và số lượng tồn của từng sản phẩm.</p>
+            </div>
+        </div>
+        <div th:if="${error}" class="alert" th:text="${error}"></div>
+
+        <div class="grid">
+            <section class="card">
+                <h2>Thêm kho mới</h2>
+                <p class="muted-ref">Nhập mã kho duy nhất và tên hiển thị của kho.</p>
+                <form method="post" action="/admin/warehouses/save" class="form-grid">
+                    <label>Mã kho
+                        <input class="input" name="code" maxlength="50" placeholder="VD: KHO-HN" required>
+                    </label>
+                    <label>Tên kho
+                        <input class="input" name="name" maxlength="100" placeholder="Kho Hà Nội" required>
+                    </label>
+                    <div class="form-actions">
+                        <button class="btn gold" type="submit">+ Thêm kho</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card">
+                <h2>Cập nhật tồn kho</h2>
+                <form method="post" action="/admin/inventory/save" class="form-grid">
+                    <label>Kho
+                        <select class="input" name="warehouseId" required>
+                            <option th:each="w:${warehouses}" th:value="${w.warehouseId}" th:text="${w.name}"></option>
+                        </select>
+                    </label>
+                    <label>Sản phẩm
+                        <select class="input" name="itemId" required>
+                            <option th:each="i:${items}" th:value="${i.itemId}" th:text="${i.name}"></option>
+                        </select>
+                    </label>
+                    <label>On hand
+                        <input class="input" name="onHand" type="number" min="0" required>
+                    </label>
+                    <label>Reserved
+                        <input class="input" name="reserved" type="number" min="0" value="0" required>
+                    </label>
+                    <div class="form-actions">
+                        <button class="btn gold" type="submit">Lưu tồn kho</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <section class="card" style="margin-top:20px">
+            <div class="table-toolbar">
+                <h2>Danh sách tồn kho</h2>
+                <span class="muted-ref" th:text="${#lists.size(stocks)} + ' dòng tồn kho'">0 dòng tồn kho</span>
+            </div>
+            <div class="table-scroll">
+                <table class="table">
+                    <thead>
+                    <tr><th>Kho</th><th>Sản phẩm</th><th>On hand</th><th>Reserved</th><th>Khả dụng</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s:${stocks}">
+                        <td><strong th:text="${s.warehouse.name}">Kho</strong><small th:text="${s.warehouse.code}">CODE</small></td>
+                        <td th:text="${s.item.name}">Sản phẩm</td>
+                        <td th:text="${s.quantityOnHand}">0</td>
+                        <td th:text="${s.quantityReserved}">0</td>
+                        <td th:text="${s.quantityOnHand - s.quantityReserved}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p th:if="${#lists.isEmpty(stocks)}" class="admin-empty">Chưa có dữ liệu tồn kho.</p>
+        </section>
+    </main>
+</div>
+</body>
+</html>

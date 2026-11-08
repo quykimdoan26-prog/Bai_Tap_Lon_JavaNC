@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Giỏ hàng · UCOP Shop</title><link rel="stylesheet" th:href="@{/css/ucop.css}"></head>
+<body class="storefront">
+<header class="store-header">
+    <a class="store-logo" href="/shop"><span>◇</span> UCOP Shop</a>
+    <nav class="store-nav"><a href="/shop">Trang chủ</a><a href="/shop#products">Sản phẩm</a><a href="/orders">Đơn hàng</a></nav>
+    <div class="store-actions"><a class="icon-action active-icon" href="/cart">🛒</a><a class="account-pill" href="/orders">♙ <span>Đơn hàng của tôi</span></a><a class="icon-action" href="/logout">↪</a></div>
+</header>
+<main class="commerce-wrap">
+    <div th:if="${notice}" class="notice" th:classappend="${notice.type == 'error' ? ' notice-error' : ' notice-success'}" th:text="${notice.message}"></div>
+    <div class="commerce-head"><div><p class="eyebrow">MUA SẮM CỦA BẠN</p><h1>Giỏ hàng</h1><p>Kiểm tra sản phẩm trước khi tiến hành đặt hàng.</p></div><a class="back-link" href="/shop">← Tiếp tục mua sắm</a></div>
+    <div th:if="${error}" class="notice notice-error" th:text="${error}"></div>
+    <div th:if="${#lists.isEmpty(rows)}" class="empty-commerce"><div class="empty-icon">🛒</div><h2>Giỏ hàng đang trống</h2><p>Hãy khám phá các sản phẩm nổi bật của UCOP.</p><a class="store-btn primary" href="/shop">Bắt đầu mua sắm <span>→</span></a></div>
+    <div class="cart-layout-ref" th:unless="${#lists.isEmpty(rows)}">
+        <section class="cart-list-ref">
+            <article class="cart-row-ref" th:each="row:${rows}">
+                <a class="cart-thumb" th:href="@{'/products/' + ${row.item.itemId}}"><img th:src="${row.item.imageUrl != null and !row.item.imageUrl.isBlank() ? row.item.imageUrl : 'https://placehold.co/300x300/f0eee8/202737?text=UCOP'}" th:alt="${row.item.name}"></a>
+                <div class="cart-product-ref"><small th:text="${row.item.category.categoryName}">Danh mục</small><a th:href="@{'/products/' + ${row.item.itemId}}" th:text="${row.item.name}">Sản phẩm</a><p th:text="'SKU ' + ${row.item.sku}">SKU</p></div>
+                <div class="cart-unit-ref"><small>Đơn giá</small><strong th:text="${#numbers.formatDecimal(row.item.basePrice,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong></div>
+                <form class="cart-qty-ref" method="post" action="/cart/update"><small>Số lượng</small><div><button type="button" onclick="this.nextElementSibling.stepDown();this.form.submit()">−</button><input name="quantity" type="number" min="1" th:value="${row.quantity}" onchange="this.form.submit()"><button type="button" onclick="this.previousElementSibling.stepUp();this.form.submit()">+</button></div><input type="hidden" name="itemId" th:value="${row.item.itemId}"></form>
+                <div class="cart-total-ref"><small>Thành tiền</small><strong th:text="${#numbers.formatDecimal(row.total,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong></div>
+                <form method="post" action="/cart/remove"><input type="hidden" name="itemId" th:value="${row.item.itemId}"><button class="remove-ref" type="submit" title="Xóa sản phẩm">×</button></form>
+            </article>
+        </section>
+        <aside class="summary-ref">
+            <h2>Tóm tắt đơn hàng</h2><div class="summary-line-ref"><span>Tạm tính</span><strong th:text="${#numbers.formatDecimal(total,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong></div><div class="summary-line-ref"><span>Phí giao hàng</span><span class="muted-ref">Tính ở bước cuối</span></div><div class="summary-line-ref"><span>VAT</span><span class="muted-ref">10%</span></div><div class="summary-grand-ref"><span>Tổng tạm tính</span><strong th:text="${#numbers.formatDecimal(total,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong></div><a class="store-btn primary checkout-button" href="/checkout">Tiến hành đặt hàng <span>→</span></a><div class="secure-note">✓ Thanh toán an toàn · Bảo mật thông tin</div>
+        </aside>
+    </div>
+</main>
+<footer class="minimal-footer"><span>◇ UCOP Shop</span><a href="/shop">Quay về cửa hàng</a></footer>
+</body>
+</html>

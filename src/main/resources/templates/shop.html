@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UCOP Shop - Mua hàng online</title>
+    <link rel="stylesheet" th:href="@{/css/ucop.css}">
+</head>
+<body class="storefront">
+<header class="store-header">
+    <a class="store-logo" href="/shop"><span>◇</span> UCOP Shop</a>
+    <nav class="store-nav">
+        <a class="active" href="/shop">Trang chủ</a>
+        <a href="#products">Sản phẩm</a>
+        <a href="/orders">Quản lý đơn hàng</a>
+        <a href="#benefits">Dịch vụ</a>
+        <a href="#footer">Liên hệ</a>
+    </nav>
+    <div class="store-actions">
+        <a class="icon-action" href="#products" aria-label="Tìm kiếm">⌕</a>
+        <a class="icon-action" href="/cart" aria-label="Giỏ hàng">🛒</a>
+        <a class="account-pill" href="/profile">♙ <span th:text="${user.username}">Tài khoản</span></a>
+        <a class="icon-action" href="/logout" aria-label="Đăng xuất">↪</a>
+    </div>
+</header>
+
+<main>
+    <div th:if="${notice}" class="notice storefront-notice" th:classappend="${notice.type == 'error' ? ' notice-error' : ' notice-success'}" th:text="${notice.message}"></div>
+    <section class="hero">
+        <div class="hero-copy">
+            <p class="eyebrow">MUA SẮM THÔNG MINH</p>
+            <h1>Chọn điều tốt nhất<br><em>cho cuộc sống.</em></h1>
+            <p class="hero-text">Khám phá sản phẩm chính hãng, thiết kế đẹp và mức giá tốt. Đặt hàng nhanh, giao tận tay.</p>
+            <div class="hero-actions">
+                <a class="store-btn primary" href="#products">Khám phá sản phẩm <span>→</span></a>
+                <a class="store-btn ghost" href="/orders">Theo dõi đơn hàng</a>
+            </div>
+            <div class="hero-trust"><span>✓</span> Hàng chính hãng <span>✓</span> Đổi trả dễ dàng <span>✓</span> Giao nhanh toàn quốc</div>
+        </div>
+        <div class="hero-art">
+            <div class="hero-orb"></div>
+            <div class="hero-card hero-card-back"></div>
+            <div class="hero-card hero-card-front">
+                <span class="hero-card-label">NEW COLLECTION</span>
+                <strong>Smart<br>Living</strong>
+                <small>Thiết bị công nghệ cho<br>cuộc sống hiện đại</small>
+            </div>
+            <div class="hero-badge"><b>10%</b><span>Ưu đãi<br>thành viên mới</span></div>
+        </div>
+    </section>
+
+    <section class="category-section" id="benefits">
+        <div class="section-heading">
+            <div><p class="eyebrow">KHÁM PHÁ NGAY</p><h2>Mua sắm theo danh mục</h2></div>
+            <a href="#products">Xem tất cả <span>→</span></a>
+        </div>
+        <div class="category-grid">
+            <a class="category-card" th:each="category:${categories}" th:href="@{/shop(categoryId=${category.categoryId})}">
+                <div class="category-icon">✦</div>
+                <strong th:text="${category.categoryName}">Công nghệ</strong>
+                <span>Khám phá ngay →</span>
+            </a>
+            <a class="category-card category-highlight" href="#products">
+                <div class="category-icon">＋</div>
+                <strong>Tất cả sản phẩm</strong>
+                <span>Xem bộ sưu tập →</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="products-section" id="products">
+        <div class="section-heading">
+            <div><p class="eyebrow">ĐƯỢC YÊU THÍCH</p><h2>Sản phẩm nổi bật</h2></div>
+            <form class="store-search" method="get" action="/shop">
+                <input name="q" th:value="${param.q}" placeholder="Tìm kiếm sản phẩm...">
+                <button type="submit">⌕</button>
+            </form>
+        </div>
+        <div class="product-grid-store">
+            <article class="product-card-store" th:each="item:${items}">
+                <a class="product-image-wrap" th:href="@{'/products/' + ${item.itemId}}">
+                    <span class="product-tag">ĐANG BÁN</span>
+                    <img th:src="${item.imageUrl != null and !item.imageUrl.isBlank() ? item.imageUrl : 'https://placehold.co/800x700/f3f0e8/202737?text=UCOP'}" th:alt="${item.name}">
+                    <span class="quick-view">Xem chi tiết ↗</span>
+                </a>
+                <div class="product-info-store">
+                    <small th:text="${item.brand != null ? item.brand.brandName + ' · ' + item.category.categoryName : item.category.categoryName}">Danh mục</small>
+                    <a class="product-name" th:href="@{'/products/' + ${item.itemId}}" th:text="${item.name}">Tên sản phẩm</a>
+                    <p class="product-description" th:text="'SKU ' + ${item.sku} + ' · Trọng lượng ' + ${item.weight} + ' kg'">Thông tin sản phẩm</p>
+                    <div class="product-bottom">
+                        <strong th:text="${#numbers.formatDecimal(item.basePrice,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong>
+                        <form method="post" action="/cart/add">
+                            <input type="hidden" name="itemId" th:value="${item.itemId}">
+                            <button class="add-button" type="submit">+ Thêm vào giỏ</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(items)}">
+            <div>⌁</div><h3>Chưa có sản phẩm phù hợp</h3><p>Hãy thử từ khóa hoặc danh mục khác.</p>
+        </div>
+    </section>
+
+    <section class="benefit-strip">
+        <div><span class="benefit-icon">▣</span><strong>Giao hàng nhanh</strong><small>Nhận hàng từ 2-5 ngày</small></div>
+        <div><span class="benefit-icon">↻</span><strong>Đổi trả dễ dàng</strong><small>Đổi trả trong 7 ngày</small></div>
+        <div><span class="benefit-icon">♢</span><strong>Thanh toán an toàn</strong><small>Nhiều phương thức linh hoạt</small></div>
+        <div><span class="benefit-icon">♧</span><strong>Hỗ trợ tận tâm</strong><small>Luôn sẵn sàng hỗ trợ bạn</small></div>
+    </section>
+</main>
+
+<footer id="footer" class="store-footer">
+    <div><a class="store-logo" href="/shop"><span>◇</span> UCOP Shop</a><p>Nền tảng mua sắm hiện đại<br>cho cuộc sống tiện nghi hơn.</p></div>
+    <div><strong>Khám phá</strong><a href="/shop">Sản phẩm</a><a href="/orders">Đơn hàng</a><a href="/cart">Giỏ hàng</a></div>
+    <div><strong>Hỗ trợ</strong><a href="#footer">Chính sách giao hàng</a><a href="#footer">Đổi trả & hoàn tiền</a><a href="#footer">Liên hệ</a></div>
+    <div><strong>Đăng ký nhận tin</strong><p>Nhận thông tin ưu đãi mới nhất từ UCOP.</p><div class="newsletter"><input placeholder="Email của bạn"><button>→</button></div></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard - UCOP</title><link rel="stylesheet" th:href="@{/css/ucop.css}">
+<style>
+/* ── Revenue Chart ── */
+.revenue-chart{height:220px;display:flex;align-items:end;gap:6px;border-bottom:1px solid #dcd2bf;padding:0 4px;position:relative}
+.revenue-column{flex:1;min-height:4px;background:linear-gradient(to top,#b27d30,#e2af59);border-radius:4px 4px 0 0;position:relative;cursor:pointer;transition:opacity .2s}
+.revenue-column:hover{opacity:.85}
+.revenue-column .rc-label{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);font-style:normal;color:#85857f;font-size:10px;white-space:nowrap}
+.revenue-column .rc-tooltip{
+    display:none;position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);
+    background:#20283a;color:#fff;border-radius:6px;padding:6px 10px;font-size:11px;white-space:nowrap;
+    pointer-events:none;z-index:20;
+}
+.revenue-column .rc-tooltip::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);
+    border:5px solid transparent;border-top-color:#20283a}
+.revenue-column:hover .rc-tooltip{display:block}
+/* zero bar style */
+.revenue-column.rc-zero{background:#ede8dd;min-height:3px}
+
+/* ── Best Seller Table ── */
+.best-seller-panel{margin-top:15px}
+.bs-table{width:100%;border-collapse:collapse}
+.bs-table th{color:#8a8b86;text-transform:uppercase;font-size:9px;letter-spacing:.08em;padding:11px 9px;border-bottom:2px solid #dcd2bf;text-align:left}
+.bs-table td{padding:12px 9px;border-bottom:1px solid #f0ece4;font-size:12px;vertical-align:middle}
+.bs-table tr:last-child td{border-bottom:0}
+.bs-rank{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-weight:700;font-size:11px;background:#f0ece4;color:#6b6b66}
+.bs-rank.top1{background:#d4af37;color:#fff}
+.bs-rank.top2{background:#a8a9ad;color:#fff}
+.bs-rank.top3{background:#cd7f32;color:#fff}
+.bs-name{font-weight:600;color:#1c2430}
+.bs-sku{color:#99958d;font-size:10px;margin-top:3px}
+.bs-qty{font:17px Georgia;color:#1c2430}
+.bs-rev{font:14px Georgia;color:#96692a}
+.bs-bar-wrap{background:#f0ece4;border-radius:4px;height:8px;min-width:60px;overflow:hidden}
+.bs-bar{background:linear-gradient(to right,#c9953e,#e2af59);height:100%;border-radius:4px;min-width:4px;transition:width .4s}
+.admin-empty-sm{text-align:center;padding:20px;color:#8a8b86;font-size:12px}
+</style>
+</head>
+<body class="storefront admin-store">
+<header class="store-header"><a class="store-logo" href="/admin/dashboard"><span>◇</span> UCOP Admin</a><nav class="store-nav"><a class="active" href="/admin/dashboard">Tổng quan</a><a href="/admin/items">Sản phẩm</a><a href="/admin/promotions">Mã khuyến mãi</a><a href="/admin/orders">Đơn hàng</a><a href="/admin/inventory">Kho hàng</a><a href="/shop">Cửa hàng</a></nav><div class="store-actions"><a class="account-pill" href="/admin/accounts">♙ Quản trị tài khoản</a><a class="icon-action" href="/logout">↪</a></div></header>
+<main class="admin-wrap"><div th:if="${notice}" class="notice" th:classappend="${notice.type == 'error' ? ' notice-error' : ' notice-success'}" th:text="${notice.message}"></div>
+<div class="admin-hero"><div><p class="eyebrow">TRUNG TÂM VẬN HÀNH UCOP</p><h1>Chào mừng trở lại, Quản trị viên!</h1><p>Toàn cảnh hoạt động kinh doanh và vận hành trong ngày hôm nay.</p></div><div class="hero-pending"><strong th:text="${pending}">0</strong><span>Đơn chờ xử lý</span><a href="/admin/orders">Xem đơn hàng →</a></div></div>
+<section class="admin-stats"><div class="admin-stat"><span class="admin-stat-icon">₫</span><small>Doanh thu hôm nay</small><strong th:text="${#numbers.formatDecimal(revenue,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong><a href="#revenue">Xem báo cáo →</a></div><div class="admin-stat"><span class="admin-stat-icon">♙</span><small>Khách hàng</small><strong th:text="${customers}">0</strong><a href="/admin/accounts">Quản lý tài khoản →</a></div><div class="admin-stat"><span class="admin-stat-icon">▣</span><small>Tổng sản phẩm</small><strong th:text="${products}">0</strong><a href="/admin/items">Quản lý sản phẩm →</a></div><div class="admin-stat"><span class="admin-stat-icon">◷</span><small>Đơn chờ thanh toán</small><strong th:text="${pending}">0</strong><a href="/admin/orders">Xử lý ngay →</a></div></section>
+
+<!-- Row 1: Revenue chart + Order status -->
+<div class="admin-dashboard-grid">
+
+  <!-- ── Biểu đồ doanh thu theo tháng ── -->
+  <section class="admin-panel" id="revenue">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">HIỆU QUẢ KINH DOANH</p>
+        <h2>Doanh thu theo tháng</h2>
+      </div>
+      <span class="panel-year" th:text="${#dates.format(#dates.createNow(),'yyyy')}">2026</span>
+    </div>
+    <div class="revenue-chart">
+      <div class="revenue-column"
+           th:each="stat : ${monthlyStats}"
+           th:classappend="${stat.revenue != null and stat.revenue.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? '' : ' rc-zero'}"
+           th:style="'height:' + ${stat.height} + 'px'">
+        <!-- Tooltip hiển thị giá trị thực khi hover -->
+        <span class="rc-tooltip"
+              th:text="'T' + ${stat.month} + ': ' + ${#numbers.formatDecimal(stat.revenue,0,'COMMA',0,'POINT')} + ' đ'">
+        </span>
+        <!-- Nhãn tháng bên dưới -->
+        <i class="rc-label" th:text="'T' + ${stat.month}">T1</i>
+      </div>
+    </div>
+    <!-- Chú thích giá trị max -->
+    <p style="font-size:10px;color:#99958d;margin:28px 0 0;text-align:right">
+      Cao nhất: <strong th:text="${#numbers.formatDecimal(maxRevenue,0,'COMMA',0,'POINT')} + ' đ'" style="color:#96692a">0 đ</strong>
+    </p>
+  </section>
+
+  <!-- ── Trạng thái đơn hàng ── -->
+  <section class="admin-panel status-panel">
+    <div class="panel-heading"><div><p class="eyebrow">ĐƠN HÀNG</p><h2>Trạng thái xử lý</h2></div><a href="/admin/orders">Xem tất cả →</a></div>
+    <div class="status-row"><span class="status-dot blue"></span><span>Đang đóng gói <small>(PACKED)</small></span><b th:text="${packed}">0</b></div>
+    <div class="status-row"><span class="status-dot gold"></span><span>Đang giao hàng <small>(SHIPPED)</small></span><b th:text="${shipped}">0</b></div>
+    <div class="status-row"><span class="status-dot green"></span><span>Đã giao thành công <small>(DELIVERED)</small></span><b th:text="${delivered}">0</b></div>
+    <div class="status-row"><span class="status-dot red"></span><span>Đã hủy <small>(CANCELED)</small></span><b th:text="${canceled}">0</b></div>
+  </section>
+
+</div><!-- /admin-dashboard-grid -->
+
+<!-- Row 2: Top Best Seller (full width) -->
+<section class="admin-panel best-seller-panel">
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">BÁO CÁO SẢN PHẨM</p>
+      <h2>Top sản phẩm bán chạy</h2>
+    </div>
+    <a href="/admin/items">Xem tất cả →</a>
+  </div>
+
+  <!-- Trường hợp có dữ liệu -->
+  <div th:if="${not #lists.isEmpty(topSellers)}">
+    <!-- Tìm maxQty để vẽ thanh progress -->
+    <table class="bs-table">
+      <thead>
+        <tr>
+          <th style="width:40px">#</th>
+          <th>Sản phẩm</th>
+          <th>Danh mục</th>
+          <th style="text-align:center">Đã bán (qty)</th>
+          <th style="text-align:right">Doanh thu</th>
+          <th style="min-width:100px">Tỉ lệ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="row : ${topSellers}">
+          <td>
+            <span class="bs-rank"
+                  th:classappend="${row.rank == 1 ? ' top1' : (row.rank == 2 ? ' top2' : (row.rank == 3 ? ' top3' : ''))}"
+                  th:text="${row.rank}">1</span>
+          </td>
+          <td>
+            <span class="bs-name" th:text="${row.item.name}">Sản phẩm</span>
+            <span class="bs-sku" th:text="${row.item.sku}">SKU</span>
+          </td>
+          <td th:text="${row.item.category != null ? row.item.category.categoryName : '—'}">Danh mục</td>
+          <td style="text-align:center">
+            <span class="bs-qty" th:text="${row.totalQty}">0</span>
+          </td>
+          <td style="text-align:right">
+            <span class="bs-rev"
+                  th:text="${#numbers.formatDecimal(row.totalRevenue,0,'COMMA',0,'POINT')} + ' đ'">0 đ</span>
+          </td>
+          <td>
+            <!-- Progress bar: (qty / maxQty) * 100 % -->
+            <div class="bs-bar-wrap">
+              <div class="bs-bar"
+                   th:style="'width:' + ${topSellers[0].totalQty > 0 ? (row.totalQty * 100 / topSellers[0].totalQty) : 0} + '%'">
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Trường hợp chưa có đơn hàng -->
+  <div th:if="${#lists.isEmpty(topSellers)}" class="admin-empty">
+    <span>📦</span>
+    <p>Chưa có dữ liệu bán hàng. Dữ liệu sẽ hiển thị sau khi có đơn DELIVERED.</p>
+  </div>
+</section>
+
+<!-- Row 3: Kho hàng thấp -->
+<section class="admin-panel inventory-panel">
+  <div class="panel-heading"><div><p class="eyebrow">KHO HÀNG</p><h2>Cảnh báo tồn kho thấp</h2></div><a href="/admin/inventory">Quản lý kho →</a></div>
+  <table class="admin-table"><thead><tr><th>Sản phẩm</th><th>Kho</th><th>Khả dụng</th><th>Tình trạng</th></tr></thead><tbody><tr th:each="stock:${lowStock}"><td><strong th:text="${stock.item.name}">Sản phẩm</strong><small th:text="${stock.item.sku}">SKU</small></td><td th:text="${stock.warehouse.name}">Kho chính</td><td th:text="${stock.quantityOnHand - stock.quantityReserved}">0</td><td><span class="stock-warning" th:if="${stock.quantityOnHand - stock.quantityReserved > 0}">Sắp hết hàng</span><span class="stock-danger" th:if="${stock.quantityOnHand - stock.quantityReserved <= 0}">Hết hàng</span></td></tr></tbody></table>
+  <div class="admin-empty" th:if="${#lists.isEmpty(lowStock)}"><span>✓</span><p>Tồn kho đang ở mức an toàn.</p></div>
+</section>
+
+</main>
+</body>
+</html>

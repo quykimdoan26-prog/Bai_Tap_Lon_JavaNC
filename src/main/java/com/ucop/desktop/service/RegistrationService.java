@@ -26,20 +26,29 @@ public class RegistrationService {
                                     String email, String phone) {
         if (username == null || username.isBlank() || password == null || password.length() < 6
                 || fullName == null || fullName.isBlank()) {
-            throw new IllegalArgumentException("Tên đăng nhập, họ tên không trống; mật khẩu tối thiểu 6 ký tự.");
+            throw new IllegalArgumentException(
+                    "Tên đăng nhập và họ tên không được để trống; mật khẩu tối thiểu 6 ký tự.");
         }
-        if (accounts.findByUsername(username.trim()).isPresent()) {
+        String normalizedUsername = username.trim();
+        if (accounts.findByUsername(normalizedUsername).isPresent()) {
             throw new IllegalArgumentException("Tên đăng nhập đã tồn tại.");
         }
+
         Role customer = roles.findAll().stream()
                 .filter(role -> "CUSTOMER".equalsIgnoreCase(role.getRoleName()))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Chưa cấu hình role CUSTOMER."));
+                .orElseGet(() -> {
+                    Role role = new Role();
+                    role.setRoleName("CUSTOMER");
+                    return roles.save(role);
+                });
+
         Account account = new Account();
-        account.setUsername(username.trim());
+        account.setUsername(normalizedUsername);
         account.setPasswordHash(encoder.encode(password));
         account.setStatus("ACTIVE");
         account.setRole(customer);
+
         AccountProfile profile = new AccountProfile();
         profile.setAccount(account);
         profile.setFullName(fullName.trim());

@@ -1,6 +1,7 @@
 package com.ucop.desktop.domain;
 
 import javax.persistence.*;
+import org.hibernate.annotations.Nationalized;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +13,7 @@ public class Category {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ParentID")
     private Category parent;
+    @Nationalized
     @Column(nullable = false, length = 100)
     private String categoryName;
     @OneToMany(mappedBy = "parent")

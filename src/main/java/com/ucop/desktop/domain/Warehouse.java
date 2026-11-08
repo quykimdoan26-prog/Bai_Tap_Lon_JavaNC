@@ -1,6 +1,7 @@
 package com.ucop.desktop.domain;
 
 import javax.persistence.*;
+import org.hibernate.annotations.Nationalized;
 
 @Entity
 @Table(name = "WAREHOUSE")
@@ -9,6 +10,7 @@ public class Warehouse {
     private Integer warehouseId;
     @Column(nullable = false, unique = true, length = 50)
     private String code;
+    @Nationalized
     @Column(nullable = false, length = 100)
     private String name;
     public Integer getWarehouseId() { return warehouseId; }

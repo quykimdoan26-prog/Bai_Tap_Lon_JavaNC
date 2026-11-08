@@ -1,0 +1,13 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::               (v2.7.18)
+
+2026-11-07 21:06:15.518  INFO 19692 --- [           main] com.ucop.UcopWebApplication              : Starting UcopWebApplication using Java 25.0.2 on LAPTOP-K4CK2QRN with PID 19692 (D:\JAVA Nâng Cao\KTHPJVNC\target\ucop-web-1.0.0.jar started by ADMIN in D:\JAVA Nâng Cao\KTHPJVNC)
+2026-11-07 21:06:15.522  INFO 19692 --- [           main] com.ucop.UcopWebApplication              : No active profile set, falling back to 1 default profile: "default"
+2026-11-07 21:06:15.997  INFO 19692 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-07 21:06:16.056  INFO 19692 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 49 ms. Found 11 JPA repository interfaces.

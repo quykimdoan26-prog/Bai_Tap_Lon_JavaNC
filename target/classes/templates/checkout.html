@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Xác nhận đặt hàng · UCOP Shop</title><link rel="stylesheet" th:href="@{/css/ucop.css}"></head>
+<body class="storefront">
+<header class="store-header"><a class="store-logo" href="/shop"><span>◇</span> UCOP Shop</a><nav class="store-nav"><a href="/shop">Trang chủ</a><a href="/cart">Giỏ hàng</a><a class="active" href="/checkout">Thanh toán</a></nav><div class="store-actions"><a class="account-pill" href="/orders">♙ <span th:text="${user.username}">Tài khoản</span></a><a class="icon-action" href="/logout">↪</a></div></header>
+<main class="commerce-wrap checkout-wrap">
+    <div th:if="${notice}" class="notice" th:classappend="${notice.type == 'error' ? ' notice-error' : ' notice-success'}" th:text="${notice.message}"></div>
+    <div class="commerce-head"><div><p class="eyebrow">BƯỚC CUỐI CÙNG</p><h1>Xác nhận đặt hàng</h1><p>Kiểm tra thông tin và chọn phương thức thanh toán phù hợp.</p></div><a class="back-link" href="/cart">← Quay lại giỏ hàng</a></div>
+    <div th:if="${error}" class="notice notice-error" th:text="${error}"></div>
+    <form method="post" action="/checkout" class="checkout-layout-ref">
+        <section class="checkout-card-ref">
+            <h2>Thông tin nhận hàng</h2>
+            <div class="profile-summary-ref"><div class="profile-avatar-ref" th:text="${#strings.substring(user.username,0,1).toUpperCase()}">U</div><div><strong th:text="${user.profile != null ? user.profile.fullName : user.username}">Khách hàng</strong><span th:text="${user.profile != null and user.profile.email != null ? user.profile.email : 'Thông tin liên hệ của bạn'}">Email</span></div><a href="/orders">Tài khoản</a></div>
+            <div class="form-grid-ref"><label>Họ và tên<input class="input-ref" th:value="${user.profile != null ? user.profile.fullName : user.username}" readonly></label><label>Số điện thoại<input class="input-ref" th:value="${user.profile != null ? user.profile.phone : ''}" placeholder="Chưa cập nhật" readonly></label><label class="full-ref">Địa chỉ giao hàng<textarea class="input-ref" rows="3" placeholder="Thông tin địa chỉ sẽ được nhân viên xác nhận sau khi đặt hàng"></textarea></label><label class="full-ref">Ghi chú đơn hàng<textarea class="input-ref" rows="2" name="note" placeholder="Ví dụ: Giao trong giờ hành chính..."></textarea></label></div>
+            <h2 class="payment-title-ref">Phương thức thanh toán</h2>
+            <div class="payment-options-ref"><label><input type="radio" name="paymentMethod" value="COD" checked><span><b>Thanh toán khi nhận hàng</b><small>Thanh toán tiền mặt khi nhận được sản phẩm</small></span><i>COD</i></label><label><input type="radio" name="paymentMethod" value="BANK_TRANSFER"><span><b>Chuyển khoản ngân hàng</b><small>Nhân viên xác nhận sau khi nhận thanh toán</small></span><i>QR</i></label><label><input type="radio" name="paymentMethod" value="WALLET"><span><b>Ví nội bộ UCOP</b><small>Sử dụng số dư ví để thanh toán nhanh</small></span><i>W</i></label></div>
+        </section>
+        <aside class="checkout-summary-ref"><h2>Đơn hàng của bạn</h2><div class="checkout-products-ref"><div class="checkout-product-ref" th:each="row:${rows}"><img th:src="${row.item.imageUrl != null and !row.item.imageUrl.isBlank() ? row.item.imageUrl : 'https://placehold.co/120x120/f0eee8/202737?text=UCOP'}"><div><strong th:text="${row.item.name}">Sản phẩm</strong><small th:text="'Số lượng: ' + ${row.quantity}">Số lượng</small></div><b th:text="${#numbers.formatDecimal(row.total,0,'COMMA',0,'POINT')} + ' đ'">0 đ</b></div></div><label class="promo-ref">Mã khuyến mãi<input class="input-ref" name="promotionCode" placeholder="Nhập mã giảm giá"></label><div class="summary-line-ref"><span>Tạm tính</span><strong th:text="${#numbers.formatDecimal(total,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong></div><div class="summary-line-ref"><span>Phí giao hàng</span><span class="muted-ref">30.000 đ</span></div><div class="summary-line-ref"><span>VAT</span><span class="muted-ref">Tính theo đơn</span></div><div class="summary-grand-ref"><span>Tổng thanh toán</span><strong th:text="${#numbers.formatDecimal(total,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong></div><button class="store-btn primary checkout-submit-ref" type="submit">Đặt hàng ngay <span>→</span></button><p class="secure-note">✓ Thông tin được bảo mật an toàn</p></aside>
+    </form>
+</main>
+</body>
+</html>

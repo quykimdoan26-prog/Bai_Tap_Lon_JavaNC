@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đơn hàng của tôi · UCOP Shop</title><link rel="stylesheet" th:href="@{/css/ucop.css}"></head>
+<body class="storefront">
+<header class="store-header"><a class="store-logo" href="/shop"><span>◇</span> UCOP Shop</a><nav class="store-nav"><a href="/shop">Trang chủ</a><a href="/shop#products">Sản phẩm</a><a class="active" href="/orders">Quản lý đơn hàng</a></nav><div class="store-actions"><a class="icon-action" href="/cart">🛒</a><a class="account-pill" href="/orders">♙ <span>Đơn hàng của tôi</span></a><a class="icon-action" href="/logout">↪</a></div></header>
+<main class="commerce-wrap orders-wrap">
+    <div th:if="${notice}" class="notice" th:classappend="${notice.type == 'error' ? ' notice-error' : ' notice-success'}" th:text="${notice.message}"></div>
+    <div class="commerce-head"><div><p class="eyebrow">TÀI KHOẢN CỦA BẠN</p><h1>Đơn hàng của tôi</h1><p>Theo dõi trạng thái và xem lại các sản phẩm đã đặt.</p></div><a class="back-link" href="/shop">← Tiếp tục mua sắm</a></div>
+    <div th:if="${#lists.isEmpty(orders)}" class="empty-commerce"><div class="empty-icon">🛒</div><h2>Bạn chưa có đơn hàng</h2><p>Đơn hàng đầu tiên của bạn sẽ xuất hiện tại đây.</p><a class="store-btn primary" href="/shop">Khám phá sản phẩm <span>→</span></a></div>
+    <section th:unless="${#lists.isEmpty(orders)}" class="orders-list-ref">
+        <article class="order-card-ref" th:each="order:${orders}">
+            <div class="order-card-head-ref"><div><span class="order-code-ref" th:text="'ĐƠN HÀNG #' + ${order.orderId}">ĐƠN HÀNG #1</span><p th:text="${#temporals.format(order.createdAt,'dd/MM/yyyy · HH:mm')}">07/11/2026</p></div>
+                <span class="status-chip" th:classappend="${order.status == 'PENDING_PAYMENT' ? 'status-warn' : order.status == 'CANCELED' ? 'status-danger' : order.status == 'DELIVERED' or order.status == 'CLOSED' ? 'status-success' : 'status-info'}" th:switch="${order.status}">
+                    <span th:case="'PENDING_PAYMENT'">Chờ thanh toán</span><span th:case="'PAID'">Đã thanh toán</span><span th:case="'PACKED'">Đang đóng gói</span><span th:case="'SHIPPED'">Đang giao hàng</span><span th:case="'DELIVERED'">Đã giao hàng</span><span th:case="'CLOSED'">Đã hoàn tất</span><span th:case="'CANCELED'">Đã hủy</span><span th:case="*" th:text="${order.status}">Trạng thái</span>
+                </span>
+            </div>
+            <div class="order-preview-ref"><div class="order-items-preview"><div class="mini-item-ref" th:each="line,stat:${order.items}" th:if="${stat.index < 3}"><img th:src="${line.item.imageUrl != null and !line.item.imageUrl.isBlank() ? line.item.imageUrl : 'https://placehold.co/120x120/f0eee8/202737?text=UCOP'}"><span th:text="${line.quantity} + '×'">1×</span></div><div class="more-items-ref" th:if="${#lists.size(order.items) > 3}" th:text="'+' + (${#lists.size(order.items) - 3})">+1</div></div><div class="order-price-ref"><small>Tổng thanh toán</small><strong th:text="${#numbers.formatDecimal(order.grandTotal,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong></div><a class="view-order-ref" th:href="@{'/orders/' + ${order.orderId}}">Xem chi tiết →</a></div>
+        </article>
+    </section>
+</main>
+</body>
+</html>

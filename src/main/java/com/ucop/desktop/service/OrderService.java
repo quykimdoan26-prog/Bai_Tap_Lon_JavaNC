@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class OrderService {
@@ -127,21 +128,31 @@ public class OrderService {
     @Transactional
     public void transition(Account actor, int orderId, String nextStatus) {
         requireRole(actor, "ADMIN", "STAFF");
+        if (nextStatus == null || nextStatus.isBlank()) {
+            throw new IllegalArgumentException("Hãy chọn trạng thái cần cập nhật.");
+        }
+        nextStatus = nextStatus.trim().toUpperCase();
         CustomerOrder order = orders.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Đơn hàng không tồn tại."));
-        java.util.Set<String> allowed = switch (order.getStatus()) {
-            case "PENDING_PAYMENT" -> java.util.Set.of("PAID", "CANCELED");
-            case "PAID" -> java.util.Set.of("PACKED", "CANCELED", "RMA_REQUESTED");
-            case "PACKED" -> java.util.Set.of("SHIPPED", "CANCELED");
-            case "SHIPPED" -> java.util.Set.of("DELIVERED");
-            case "DELIVERED" -> java.util.Set.of("CLOSED", "RMA_REQUESTED");
-            case "RMA_REQUESTED" -> java.util.Set.of("REFUNDED");
-            default -> java.util.Set.of();
-        };
+        Set<String> allowed = allowedNextStatuses(order.getStatus());
         if (!allowed.contains(nextStatus)) {
             throw new IllegalArgumentException("Không thể chuyển " + order.getStatus() + " sang " + nextStatus);
         }
         order.setStatus(nextStatus);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<String> allowedNextStatuses(String currentStatus) {
+        if (currentStatus == null) return Set.of();
+        return switch (currentStatus.toUpperCase()) {
+            case "PENDING_PAYMENT" -> Set.of("PAID", "CANCELED");
+            case "PAID" -> Set.of("PACKED", "CANCELED", "RMA_REQUESTED");
+            case "PACKED" -> Set.of("SHIPPED", "CANCELED");
+            case "SHIPPED" -> Set.of("DELIVERED");
+            case "DELIVERED" -> Set.of("CLOSED", "RMA_REQUESTED");
+            case "RMA_REQUESTED" -> Set.of("REFUNDED");
+            default -> Set.of();
+        };
     }
 
     private boolean isRole(Account account, String role) {

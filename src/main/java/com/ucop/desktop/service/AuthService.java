@@ -5,6 +5,7 @@ import com.ucop.desktop.repo.AccountRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.ucop.desktop.domain.AccountProfile;
 
 @Service
 public class AuthService {
@@ -34,5 +35,25 @@ public class AuthService {
         }
         account.setPasswordHash(encoder.encode(newPassword));
         accounts.save(account);
+    }
+
+    @Transactional
+    public Account updateProfile(Account account, String fullName, String email,
+                                 String phone, String avatarUrl) {
+        if (account == null) throw new IllegalArgumentException("Phiên đăng nhập không hợp lệ.");
+        if (fullName == null || fullName.isBlank()) {
+            throw new IllegalArgumentException("Họ và tên không được để trống.");
+        }
+        AccountProfile profile = account.getProfile();
+        if (profile == null) {
+            profile = new AccountProfile();
+            profile.setAccount(account);
+            account.setProfile(profile);
+        }
+        profile.setFullName(fullName.trim());
+        profile.setEmail(email == null || email.isBlank() ? null : email.trim());
+        profile.setPhone(phone == null || phone.isBlank() ? null : phone.trim());
+        profile.setAvatarUrl(avatarUrl == null || avatarUrl.isBlank() ? null : avatarUrl.trim());
+        return accounts.save(account);
     }
 }

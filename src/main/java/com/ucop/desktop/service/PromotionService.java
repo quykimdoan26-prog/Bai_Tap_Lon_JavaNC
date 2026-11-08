@@ -37,10 +37,7 @@ public class PromotionService {
         promotion.setCode(promotion.getCode().trim().toUpperCase());
         Promotion existing = promotions.findByCodeIgnoreCase(promotion.getCode()).orElse(null);
         if (existing != null && !existing.getPromotionId().equals(promotion.getPromotionId())) {
-            existing.setDiscountType(promotion.getDiscountType());
-            existing.setValue(promotion.getValue());
-            existing.setExpiryDate(promotion.getExpiryDate());
-            return promotions.save(existing);
+            throw new IllegalArgumentException("Mã khuyến mãi đã tồn tại: " + promotion.getCode());
         }
         return promotions.save(promotion);
     }

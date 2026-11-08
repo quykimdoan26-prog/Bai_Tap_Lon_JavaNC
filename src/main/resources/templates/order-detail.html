@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Đơn hàng #' + ${order.orderId} + ' · UCOP Shop'">Chi tiết đơn hàng</title>
+    <link rel="stylesheet" th:href="@{/css/ucop.css}">
+</head>
+<body class="storefront">
+<header class="store-header">
+    <a class="store-logo" href="/shop"><span>◇</span> UCOP Shop</a>
+    <nav class="store-nav">
+        <a href="/shop">Trang chủ</a><a href="/shop#products">Sản phẩm</a><a class="active" href="/orders">Đơn hàng</a>
+    </nav>
+    <div class="store-actions">
+        <a class="icon-action" href="/cart">🛒</a>
+        <a class="account-pill" href="/orders">♙ <span>Đơn hàng của tôi</span></a>
+        <a class="icon-action" href="/logout">↪</a>
+    </div>
+</header>
+
+<main class="commerce-wrap order-detail-wrap">
+    <div th:if="${notice}" class="notice" th:classappend="${notice.type == 'error' ? ' notice-error' : ' notice-success'}" th:text="${notice.message}"></div>
+    <div class="commerce-head">
+        <div>
+            <p class="eyebrow">THEO DÕI ĐƠN HÀNG</p>
+            <h1 th:text="'Đơn hàng #' + ${order.orderId}">Đơn hàng #1</h1>
+            <p th:text="'Đặt lúc ' + ${#temporals.format(order.createdAt,'dd/MM/yyyy · HH:mm')}">Đặt lúc</p>
+        </div>
+        <div class="detail-head-actions">
+            <span class="status-chip"
+                  th:classappend="${order.status == 'PENDING_PAYMENT' ? 'status-warn' : order.status == 'CANCELED' ? 'status-danger' : order.status == 'DELIVERED' or order.status == 'CLOSED' ? 'status-success' : 'status-info'}"
+                  th:switch="${order.status}">
+                <span th:case="'PENDING_PAYMENT'">Chờ thanh toán</span>
+                <span th:case="'PAID'">Đã thanh toán</span>
+                <span th:case="'PACKED'">Đang đóng gói</span>
+                <span th:case="'SHIPPED'">Đang giao hàng</span>
+                <span th:case="'DELIVERED'">Đã giao hàng</span>
+                <span th:case="'CLOSED'">Đã hoàn tất</span>
+                <span th:case="'CANCELED'">Đã hủy</span>
+                <span th:case="'RMA_REQUESTED'">Yêu cầu hoàn trả</span>
+                <span th:case="'REFUNDED'">Đã hoàn tiền</span>
+                <span th:case="*" th:text="${order.status}">Trạng thái</span>
+            </span>
+            <a class="back-link" href="/orders">← Tất cả đơn hàng</a>
+        </div>
+    </div>
+
+    <section class="tracking-card-ref">
+        <div class="tracking-step done"><span>✓</span><strong>Đã đặt</strong><small>Đơn hàng đã tạo</small></div>
+        <div class="tracking-line" th:classappend="${order.status != 'PENDING_PAYMENT' ? 'filled' : ''}"></div>
+        <div class="tracking-step" th:classappend="${order.status == 'PAID' or order.status == 'PACKED' or order.status == 'SHIPPED' or order.status == 'DELIVERED' or order.status == 'CLOSED' ? 'done' : ''}"><span>2</span><strong>Xác nhận</strong><small>Đang xử lý</small></div>
+        <div class="tracking-line" th:classappend="${order.status == 'SHIPPED' or order.status == 'DELIVERED' or order.status == 'CLOSED' ? 'filled' : ''}"></div>
+        <div class="tracking-step" th:classappend="${order.status == 'SHIPPED' or order.status == 'DELIVERED' or order.status == 'CLOSED' ? 'done' : ''}"><span>3</span><strong>Đang giao</strong><small>Vận chuyển</small></div>
+        <div class="tracking-line" th:classappend="${order.status == 'DELIVERED' or order.status == 'CLOSED' ? 'filled' : ''}"></div>
+        <div class="tracking-step" th:classappend="${order.status == 'DELIVERED' or order.status == 'CLOSED' ? 'done' : ''}"><span>4</span><strong>Hoàn tất</strong><small>Đã nhận hàng</small></div>
+    </section>
+
+    <div class="order-detail-grid-ref">
+        <section class="detail-card-ref">
+            <h2>Sản phẩm trong đơn</h2>
+            <div class="detail-item-ref" th:each="line:${order.items}">
+                <img th:src="${line.item.imageUrl != null and !line.item.imageUrl.isBlank() ? line.item.imageUrl : 'https://placehold.co/180x180/f0eee8/202737?text=UCOP'}" th:alt="${line.item.name}">
+                <div><strong th:text="${line.item.name}">Sản phẩm</strong><small th:text="'SKU ' + ${line.item.sku}">SKU</small><p th:text="${line.quantity} + ' × ' + ${#numbers.formatDecimal(line.unitPrice,0,'COMMA',0,'POINT')} + ' đ'">1 × 0 đ</p></div>
+                <b th:text="${#numbers.formatDecimal(line.lineTotal,0,'COMMA',0,'POINT')} + ' đ'">0 đ</b>
+            </div>
+        </section>
+        <aside class="detail-summary-ref">
+            <h2>Tóm tắt thanh toán</h2>
+            <div class="summary-line-ref"><span>Tạm tính</span><strong th:text="${#numbers.formatDecimal(order.subTotal,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong></div>
+            <div class="summary-line-ref"><span>Giảm giá</span><strong class="discount-ref" th:text="'- ' + ${#numbers.formatDecimal(order.discountAmount,0,'COMMA',0,'POINT')} + ' đ'">- 0 đ</strong></div>
+            <div class="summary-line-ref"><span>VAT</span><strong th:text="${#numbers.formatDecimal(order.taxAmount,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong></div>
+            <div class="summary-line-ref"><span>Phí giao hàng</span><strong th:text="${#numbers.formatDecimal(order.shippingFee,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong></div>
+            <div class="summary-grand-ref"><span>Tổng cộng</span><strong th:text="${#numbers.formatDecimal(order.grandTotal,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong></div>
+            <a class="store-btn primary checkout-button" href="/shop">Tiếp tục mua sắm <span>→</span></a>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${item.name} + ' - UCOP Shop'">Chi tiết sản phẩm</title><link rel="stylesheet" th:href="@{/css/ucop.css}"></head>
+<body class="storefront">
+<header class="store-header">
+    <a class="store-logo" href="/shop"><span>◇</span> UCOP Shop</a>
+    <nav class="store-nav"><a href="/shop">Trang chủ</a><a class="active" href="/shop#products">Sản phẩm</a><a href="/orders">Quản lý đơn hàng</a><a href="/shop#benefits">Dịch vụ</a><a href="/shop#footer">Liên hệ</a></nav>
+    <div class="store-actions"><a class="icon-action" href="/cart">🛒</a><a class="account-pill" href="/profile">♙ <span th:text="${user.username}">Tài khoản</span></a><a class="icon-action" href="/logout">↪</a></div>
+</header>
+<main class="detail-main">
+    <div class="breadcrumbs"><a href="/shop">Trang chủ</a><span>/</span><a th:href="@{/shop(categoryId=${item.category.categoryId})}" th:text="${item.category.categoryName}">Danh mục</a><span>/</span><b th:text="${item.name}">Sản phẩm</b></div>
+    <section class="detail-layout">
+        <div class="detail-image-panel"><span class="product-tag">ĐANG BÁN</span><img th:src="${item.imageUrl != null and !item.imageUrl.isBlank() ? item.imageUrl : 'https://placehold.co/1000x850/f3f0e8/202737?text=UCOP'}" th:alt="${item.name}"></div>
+        <div class="detail-copy">
+            <small class="detail-category" th:text="${item.brand != null ? item.brand.brandName + ' · ' + item.category.categoryName : item.category.categoryName}">Danh mục</small>
+            <h1 th:text="${item.name}">Tên sản phẩm</h1>
+            <div class="rating">★★★★★ <span>Đánh giá sản phẩm</span></div>
+            <strong class="detail-price" th:text="${#numbers.formatDecimal(item.basePrice,0,'COMMA',0,'POINT')} + ' đ'">0 đ</strong>
+            <p class="detail-lead">Sản phẩm chính hãng được tuyển chọn kỹ lưỡng, mang đến trải nghiệm tốt nhất cho bạn. Đặt hàng ngay để nhận ưu đãi và giao hàng tận nơi.</p>
+            <div class="detail-specs"><div><small>Mã sản phẩm</small><b th:text="${item.sku}">SKU</b></div><div><small>Khối lượng</small><b th:text="${item.weight} + ' kg'">0 kg</b></div><div><small>Tình trạng</small><b class="in-stock">Còn hàng</b></div></div>
+            <form class="detail-cart-form" method="post" action="/cart/add"><input type="hidden" name="itemId" th:value="${item.itemId}"><label>Số lượng<input type="number" name="quantity" value="1" min="1"></label><button class="store-btn primary" type="submit">Thêm vào giỏ hàng <span>→</span></button></form>
+            <div class="detail-notes"><span>✓</span> Giao hàng toàn quốc <span>✓</span> Kiểm tra hàng khi nhận</div>
+        </div>
+    </section>
+    <section class="related-section" th:if="${!#lists.isEmpty(relatedItems)}"><div class="section-heading"><div><p class="eyebrow">CÓ THỂ BẠN SẼ THÍCH</p><h2>Sản phẩm liên quan</h2></div><a href="/shop">Xem tất cả →</a></div><div class="product-grid-store"><article class="product-card-store" th:each="related:${relatedItems}"><a class="product-image-wrap" th:href="@{'/products/' + ${related.itemId}}"><img th:src="${related.imageUrl != null and !related.imageUrl.isBlank() ? related.imageUrl : 'https://placehold.co/800x700/f3f0e8/202737?text=UCOP'}" th:alt="${related.name}"></a><div class="product-info-store">    <small th:text="${related.brand != null ? related.brand.brandName + ' · ' + related.category.categoryName : related.category.categoryName}"></small><a class="product-name" th:href="@{'/products/' + ${related.itemId}}" th:text="${related.name}"></a><div class="product-bottom"><strong th:text="${#numbers.formatDecimal(related.basePrice,0,'COMMA',0,'POINT')} + ' đ'"></strong><a class="add-button" th:href="@{'/products/' + ${related.itemId}}">Chi tiết →</a></div></div></article></div></section>
+</main>
+</body>
+</html>

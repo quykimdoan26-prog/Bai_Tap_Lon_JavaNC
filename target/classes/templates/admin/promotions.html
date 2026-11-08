@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý mã khuyến mãi - UCOP</title>
+    <link rel="stylesheet" th:href="@{/css/ucop.css}">
+</head>
+<body>
+<div class="shell">
+    <aside class="side">
+        <div class="brand"><span>◇</span> UCOP Admin</div>
+        <nav>
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/accounts">Tài khoản</a>
+            <a href="/admin/items">Sản phẩm</a>
+            <a href="/admin/categories">Danh mục</a>
+            <a class="active" href="/admin/promotions">Mã khuyến mãi</a>
+            <a href="/admin/orders">Đơn hàng</a>
+            <a href="/admin/inventory">Kho hàng</a>
+        </nav>
+        <a class="logout" href="/logout">Đăng xuất</a>
+    </aside>
+
+    <main class="main">
+        <div th:if="${notice}" class="notice"
+             th:classappend="${notice.type == 'error' ? ' notice-error' : ' notice-success'}"
+             th:text="${notice.message}"></div>
+        <div class="top">
+            <div>
+                <p class="eyebrow">MARKETING &amp; BÁN HÀNG</p>
+                <h1>Quản lý mã khuyến mãi</h1>
+                <p style="color:#6d7280">Xem, chỉnh sửa và xóa các mã giảm giá của cửa hàng.</p>
+            </div>
+            <a class="btn gold" href="/admin/promotions/new">+ Thêm mã khuyến mãi</a>
+        </div>
+
+        <section class="card">
+            <div class="table-toolbar">
+                <h2>Danh sách mã khuyến mãi</h2>
+                <span class="muted-ref" th:text="${#lists.size(promotions)} + ' mã'">0 mã</span>
+            </div>
+            <div class="table-scroll">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Loại giảm</th>
+                        <th>Giá trị</th>
+                        <th>Hạn dùng</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p:${promotions}">
+                        <td><strong th:text="${p.code}">SALE10</strong></td>
+                        <td th:text="${p.discountType == 'PERCENTAGE' ? 'Phần trăm' : 'Số tiền cố định'}">Phần trăm</td>
+                        <td th:text="${p.discountType == 'PERCENTAGE' ? p.value + '%' : #numbers.formatDecimal(p.value,0,'COMMA',0,'POINT') + ' đ'}">10%</td>
+                        <td th:text="${p.expiryDate != null ? #temporals.format(p.expiryDate,'dd/MM/yyyy HH:mm') : 'Không giới hạn'}">Không giới hạn</td>
+                        <td>
+                            <span class="status-badge"
+                                  th:classappend="${p.expiryDate != null and p.expiryDate.isBefore(T(java.time.LocalDateTime).now()) ? ' danger' : ' success'}"
+                                  th:text="${p.expiryDate != null and p.expiryDate.isBefore(T(java.time.LocalDateTime).now()) ? 'Đã hết hạn' : 'Đang hoạt động'}">Đang hoạt động</span>
+                        </td>
+                        <td>
+                            <div class="product-actions">
+                                <a class="btn small-btn" th:href="@{'/admin/promotions/' + ${p.promotionId} + '/edit'}">Sửa</a>
+                                <form method="post" th:action="@{'/admin/promotions/' + ${p.promotionId} + '/delete'}">
+                                    <button class="btn small-btn danger" type="submit"
+                                            onclick="return confirm('Bạn có chắc muốn xóa mã khuyến mãi này?')">Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p th:if="${#lists.isEmpty(promotions)}" class="admin-empty">
+                Chưa có mã khuyến mãi nào. <a href="/admin/promotions/new">Tạo mã đầu tiên →</a>
+            </p>
+        </section>
+    </main>
+</div>
+</body>
+</html>
